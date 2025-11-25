@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "TXOQs1eb1Do=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\tajudeen\\MicroservicesWithGraphQl\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\tajudeen\\.nuget\\packages\\microsoft.aspnetcore.openapi\\9.0.6\\microsoft.aspnetcore.openapi.9.0.6.nupkg.sha512",
+    "C:\\Users\\tajudeen\\.nuget\\packages\\microsoft.openapi\\1.6.17\\microsoft.openapi.1.6.17.nupkg.sha512"
+  ],
+  "logs": []
+}
