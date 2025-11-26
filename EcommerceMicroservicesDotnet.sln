@@ -1,7 +1,5 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcommerceMicroservicesDotnet", "EcommerceMicroservicesDotnet\EcommerceMicroservicesDotnet.csproj", "{BD55D522-1BDC-4F88-A909-2AF877F73150}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "product-service", "product-service\product-service.csproj", "{0786C377-1730-4243-856F-129D8E282986}"
 EndProject
 Global
@@ -10,10 +8,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{BD55D522-1BDC-4F88-A909-2AF877F73150}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{BD55D522-1BDC-4F88-A909-2AF877F73150}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{BD55D522-1BDC-4F88-A909-2AF877F73150}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{BD55D522-1BDC-4F88-A909-2AF877F73150}.Release|Any CPU.Build.0 = Release|Any CPU
 		{0786C377-1730-4243-856F-129D8E282986}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{0786C377-1730-4243-856F-129D8E282986}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0786C377-1730-4243-856F-129D8E282986}.Release|Any CPU.ActiveCfg = Release|Any CPU

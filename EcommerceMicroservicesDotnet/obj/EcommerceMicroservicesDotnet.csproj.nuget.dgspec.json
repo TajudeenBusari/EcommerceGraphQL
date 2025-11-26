@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\tajudeen\\MicroservicesWithGraphQl\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet.csproj": {}
+    "C:\\Users\\tajudeen\\MicroservicesWithGraphQl\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet.csproj": {}
   },
   "projects": {
-    "C:\\Users\\tajudeen\\MicroservicesWithGraphQl\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet.csproj": {
+    "C:\\Users\\tajudeen\\MicroservicesWithGraphQl\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\tajudeen\\MicroservicesWithGraphQl\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet.csproj",
+        "projectUniqueName": "C:\\Users\\tajudeen\\MicroservicesWithGraphQl\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet.csproj",
         "projectName": "EcommerceMicroservicesDotnet",
-        "projectPath": "C:\\Users\\tajudeen\\MicroservicesWithGraphQl\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet.csproj",
+        "projectPath": "C:\\Users\\tajudeen\\MicroservicesWithGraphQl\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet.csproj",
         "packagesPath": "C:\\Users\\tajudeen\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\tajudeen\\MicroservicesWithGraphQl\\EcommerceMicroservicesDotnet\\EcommerceMicroservicesDotnet\\obj\\",
+        "outputPath": "C:\\Users\\tajudeen\\MicroservicesWithGraphQl\\EcommerceMicroservicesDotnet\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
