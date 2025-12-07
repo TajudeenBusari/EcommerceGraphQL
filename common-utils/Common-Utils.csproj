@@ -9,6 +9,7 @@
         <Version>1.0.0</Version>
         <Authors>tjtechy</Authors>
         <Description>Common utilities for Ecommerce Microservices</Description>
+        <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     </PropertyGroup>
     <ItemGroup>
         <!--Driver-->
@@ -18,5 +19,8 @@
     </ItemGroup>
     <ItemGroup>
         <Folder Include="CommonTypes\" />
+    </ItemGroup>
+    <ItemGroup>
+      <None Remove="Dockerfile" />
     </ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 [submodule "product-service"]
 	path = product-service
 	url = https://github.com/TajudeenBusari/graphQLProduct-Service.git
-[submodule "common-utils"]
-	path = common-utils
+[submodule "Common-Utils"]
+	path = Common-Utils
 	url = https://github.com/TajudeenBusari/common-utils.git

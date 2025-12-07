@@ -1,0 +1,91 @@
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+      #- ../databases/productmongodb-init.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+      - type: bind
+        #source: C:/Users/tajudeen/MicroservicesWithGraphQl/Common-Utils/databases/productmongodb-init.js
+        source: ${PROJECT_ROOT}/Common-Utils/databases/productmongodb-init.js
+        target: /docker-entrypoint-initdb.d/init-mongo.js
+        read_only: true
+    env_file:
+      - .env
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: productdb
+    networks:
+      - EcommerceMicroservicesNetwork
+    healthcheck:
+      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')",
+              "--authenticationDatabase", "admin", "-u", "admin", "-p", "password" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+  
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongo-express
+    restart: unless-stopped
+    ports:
+      - "2001:8081"
+    env_file:
+      - .env
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: password
+      ME_CONFIG_MONGODB_SERVER: mongo
+      ME_CONFIG_MONGODB_PORT: 27017
+      ME_CONFIG_MONGODB_AUTH_DATABASE: admin
+      ME_CONFIG_BASEAUTH_USERNAME: ${MONGO_EXPRESS_USERNAME}
+      ME_CONFIG_BASEAUTH_PASSWORD: ${MONGO_EXPRESS_PASSWORD}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - EcommerceMicroservicesNetwork
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8081" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      
+      
+  # product-service is one level above the compose file   
+  product-service:
+    container_name: product-service
+    build:
+      context: ${PROJECT_ROOT}
+      dockerfile: product-service/Dockerfile
+    env_file:
+      - .env
+    
+    ports:
+      - "5191:5191" #http
+      - "7122:7122" #https
+    depends_on:
+      mongo:
+        condition: service_healthy
+    
+    environment:
+      - MONGODBSETTINGS__CONNECTIONSTRING=mongodb://productUser:productPass123@mongo:27017/productdb?authSource=productdb
+      - MONGODBSETTINGS__DATABASENAME=productdb
+      - MONGODBSETTINGS__PRODUCTSCOLLECTIONNAME=products
+      - ASPNETCORE_URLS=http://0.0.0.0:5191 #;https://0.0.0.0:7122
+      - ASPNETCORE_ENVIRONMENT=Development
+      #- ASPNETCORE_kestrel__Endpoints__Https__Enabled=false
+
+    networks:
+      - EcommerceMicroservicesNetwork
+
+networks:
+  EcommerceMicroservicesNetwork:
+    driver: bridge
+    name: EcommerceMicroservicesNetwork
+volumes:
+  mongodb-data:
