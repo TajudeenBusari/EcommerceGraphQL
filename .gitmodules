@@ -1,6 +1,0 @@
-﻿[submodule "common-utils"]
-    path = common-utils
-    url = https://github.com/TajudeenBusari/common-utils.git
-[submodule "product-service"]
-    path = product-service
-    url = https://github.com/TajudeenBusari/product-service.git
