@@ -4,3 +4,7 @@
 [submodule "Common-Utils"]
 	path = Common-Utils
 	url = https://github.com/TajudeenBusari/common-utils.git
+[submodule "common-utils"]
+	path = common-utils
+	url = https://github.com/TajudeenBusari/common-utils.git
+	branch = master

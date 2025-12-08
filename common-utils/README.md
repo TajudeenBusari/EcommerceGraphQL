@@ -1,2 +1,0 @@
-#### For common-utils project, class library is preferred for better reusability and maintainability.
-#### This project is designed to provide a set of common utility functions and classes that can be easily integrated into various applications. By using a class library, we can encapsulate related functionalities, promote code reuse, and simplify maintenance.

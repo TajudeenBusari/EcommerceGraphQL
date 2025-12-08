@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "product-service", "product-service\product-service.csproj", "{0786C377-1730-4243-856F-129D8E282986}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common-Utils", "common-utils\Common-Utils.csproj", "{FAB6BE02-4F5D-4300-99CF-288BBB730760}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "common-utils", "common-utils\common-utils.csproj", "{FAB6BE02-4F5D-4300-99CF-288BBB730760}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SolutionFolder", "SolutionFolder", "{A30FF73D-A6A8-4E89-AFF0-A7217B84CF57}"
 	ProjectSection(SolutionItems) = preProject
