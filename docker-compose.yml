@@ -10,7 +10,7 @@ services:
       #- ../databases/productmongodb-init.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
       - type: bind
         #source: C:/Users/tajudeen/MicroservicesWithGraphQl/Common-Utils/databases/productmongodb-init.js
-        source: ${PROJECT_ROOT}/Common-Utils/databases/productmongodb-init.js
+        source: ${PROJECT_ROOT}/common-utils/databases/productmongodb-init.js
         target: /docker-entrypoint-initdb.d/init-mongo.js
         read_only: true
     env_file:
@@ -55,8 +55,29 @@ services:
       timeout: 10s
       retries: 5
       
+  #=================================#
+    # Consul Service
+  #=================================#
+  consul: 
+    image: hashicorp/consul:1.18
+    container_name: consul
+    ports:
+      - "8500:8500" #UI + HTTP API #http://localhost:8500/ui/dc1/services
+      - "8600:8600/udp" #DNS You can query it using DNS tools like nslookup, dig, or programmatically.
+    command: agent -server -bootstrap -ui -client=0.0.0.0
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8500/v1/status/leader" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    
+    networks:
+        - EcommerceMicroservicesNetwork
       
-  # product-service is one level above the compose file   
+      
+  #=================================# 
+    # Product Service
+  #=================================#
   product-service:
     container_name: product-service
     build:
@@ -71,6 +92,8 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+      consul:
+        condition: service_healthy
     
     environment:
       - MONGODBSETTINGS__CONNECTIONSTRING=mongodb://productUser:productPass123@mongo:27017/productdb?authSource=productdb
@@ -78,8 +101,15 @@ services:
       - MONGODBSETTINGS__PRODUCTSCOLLECTIONNAME=products
       - ASPNETCORE_URLS=http://0.0.0.0:5191 #;https://0.0.0.0:7122
       - ASPNETCORE_ENVIRONMENT=Development
-      #- ASPNETCORE_kestrel__Endpoints__Https__Enabled=false
-
+      - consul__host=consul
+      - consul__port=8500
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5191/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+      
     networks:
       - EcommerceMicroservicesNetwork
 
