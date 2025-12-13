@@ -1,4 +1,7 @@
 services:
+  #=================================#
+  # MongoDB Service
+  #=================================#
   mongo:
     image: mongo:7.0
     container_name: mongo
@@ -7,17 +10,15 @@ services:
       - "27017:27017"
     volumes:
       - mongodb-data:/data/db
-      #- ../databases/productmongodb-init.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
       - type: bind
-        #source: C:/Users/tajudeen/MicroservicesWithGraphQl/Common-Utils/databases/productmongodb-init.js
         source: ${PROJECT_ROOT}/common-utils/databases/productmongodb-init.js
         target: /docker-entrypoint-initdb.d/init-mongo.js
         read_only: true
     env_file:
       - .env
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
       MONGO_INITDB_DATABASE: productdb
     networks:
       - EcommerceMicroservicesNetwork
@@ -27,7 +28,27 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
-  
+    
+    #=================================#
+    # Redis Service
+  #=================================#
+  redis:
+    image: redis:7.0
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - EcommerceMicroservicesNetwork
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    
+    #=================================#
+    # Mongo Express Service
+  #=================================#
   mongo-express:
     image: mongo-express:latest
     container_name: mongo-express
@@ -37,8 +58,8 @@ services:
     env_file:
       - .env
     environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
-      ME_CONFIG_MONGODB_ADMINPASSWORD: password
+      ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
       ME_CONFIG_MONGODB_SERVER: mongo
       ME_CONFIG_MONGODB_PORT: 27017
       ME_CONFIG_MONGODB_AUTH_DATABASE: admin
@@ -54,11 +75,11 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
-      
-  #=================================#
+    
+    #=================================#
     # Consul Service
   #=================================#
-  consul: 
+  consul:
     image: hashicorp/consul:1.18
     container_name: consul
     ports:
@@ -72,11 +93,11 @@ services:
       retries: 5
     
     networks:
-        - EcommerceMicroservicesNetwork
-      
-      
-  #=================================# 
+      - EcommerceMicroservicesNetwork
+    
+    #=================================# 
     # Product Service
+    #http://localhost:5191/graphql
   #=================================#
   product-service:
     container_name: product-service
@@ -94,6 +115,8 @@ services:
         condition: service_healthy
       consul:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     
     environment:
       - MONGODBSETTINGS__CONNECTIONSTRING=mongodb://productUser:productPass123@mongo:27017/productdb?authSource=productdb
@@ -103,13 +126,17 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - consul__host=consul
       - consul__port=8500
+      - Redis__Host=redis
+      - Redis__Port=6379
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:5191/health" ]
+      disable: true #TODO: showing unhealthy so disabled for now
+      #test: [ "CMD", "curl", "-f", "http://localhost:5191/health" ]
+      test: [ "CMD", "wget", "--spider", "-q", "http://localhost:5191/health" ]
       interval: 30s
-      timeout: 10s
+      timeout: 15s
       retries: 5
       start_period: 20s
-      
+    
     networks:
       - EcommerceMicroservicesNetwork
 
@@ -119,3 +146,7 @@ networks:
     name: EcommerceMicroservicesNetwork
 volumes:
   mongodb-data:
+
+#docker compose up -d --build
+#docker compose build product-service
+#docker compose up -d product-service

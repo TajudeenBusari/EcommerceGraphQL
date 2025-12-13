@@ -1,0 +1,9 @@
+GET https://examples.http-client.intellij.net/get?generated-in=JetBrains Rider
+User-Agent: IntelliJ HTTP Client/JetBrains Rider 2025.3.0.4
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+<> 2025-12-12T125454.200.json
+
+###
+

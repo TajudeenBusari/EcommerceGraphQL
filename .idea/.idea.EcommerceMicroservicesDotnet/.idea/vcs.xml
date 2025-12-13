@@ -2,7 +2,7 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/Common-Utils" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/common-utils" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/product-service" vcs="Git" />
   </component>
 </project>

@@ -10,6 +10,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SolutionFolder", "SolutionF
 		.env = .env
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test", "Test\Test.csproj", "{D696B20F-B615-4B69-BAF1-C60138B48120}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +26,9 @@ Global
 		{FAB6BE02-4F5D-4300-99CF-288BBB730760}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FAB6BE02-4F5D-4300-99CF-288BBB730760}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FAB6BE02-4F5D-4300-99CF-288BBB730760}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D696B20F-B615-4B69-BAF1-C60138B48120}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D696B20F-B615-4B69-BAF1-C60138B48120}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D696B20F-B615-4B69-BAF1-C60138B48120}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D696B20F-B615-4B69-BAF1-C60138B48120}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

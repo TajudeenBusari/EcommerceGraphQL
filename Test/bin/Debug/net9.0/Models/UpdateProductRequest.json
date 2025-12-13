@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ae31ae93-06fa-4253-9730-e649559cd036",
+    "obj": {
+      "productName": "product1 updated"
+    }
+  },
+  {
+    "id": "be41be94-16fb-5354-0841-f750660de147",
+    "obj": {
+      "productPrice": 250,
+      "productInitialStock": 15
+    }
+  },
+  {
+    "id": "ce51ce95-26fc-6355-1952-g861771ef258",
+    "obj": {
+      "productDescription": "product3 updated Description"
+    }
+  }
+]
+
