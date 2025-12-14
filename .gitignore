@@ -142,3 +142,20 @@ Thumbs.db
 *.db-shm
 *.db-wal
 EOF
+
+#Auto-generated files
+**/*.log
+**/*.tmp
+**/obj/**/*/Test.AssemblyInfo.cs
+**/obj/**/*/Debug/net*/Test.AssemblyInfo.cs
+**/obj/**/*/Messaging.AssemblyInfoInputs.cache
+**/obj/**/*/Debug/net*/Messaging.AssemblyInfoInputs.cache
+**/obj/**/*/ProductService.AssemblyInfoInputs.cache
+**/obj/**/*/Debug/net*/ProductService.AssemblyInfoInputs.cache
+**/obj/**/*.csproj.*.cache
+
+# Compiled binary files
+*.dll
+*.exe
+*.pdb
+*.cache
