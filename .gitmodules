@@ -4,3 +4,6 @@
 [submodule "product-service"]
 	path = product-service
 	url = https://github.com/TajudeenBusari/graphQLProduct-Service.git
+[submodule "messaging"]
+	path = messaging
+	url = https://github.com/TajudeenBusari/graphQLMessaging.git
