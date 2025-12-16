@@ -139,6 +139,9 @@ public class GenericServiceTest
         Assert.Contains("was not found", exception.Message);
     }
     
+    /// <summary>
+    /// Tests for DeleteAsync when the entity exists.
+    /// </summary>
     [Fact]
     public async Task TestDeleteAsync_EntityExists_DeletesEntity()
     {
@@ -146,10 +149,13 @@ public class GenericServiceTest
         var existingEntity = new TestEntity { Id = testId };
         _repositoryMock.Setup(r => r.GetByIdAsync(testId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existingEntity);
-        _repositoryMock.Setup(r => r.DeleteAsync(testId, It.IsAny<CancellationToken>())).Verifiable();
+        _repositoryMock.Setup(r => r.DeleteAsync(testId, It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask)
+            .Verifiable();
             
         await _service.DeleteAsync(testId);
-        _repositoryMock.Verify(r => r.DeleteAsync(testId, It.IsAny<CancellationToken>()), Times.Once);
+        _repositoryMock.Verify();
+        
     }
 
 }

@@ -94,6 +94,29 @@ services:
     
     networks:
       - EcommerceMicroservicesNetwork
+
+  #=================================#
+    # RabbitMQ Service
+  #=================================#
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672" #AMQP protocol
+      - "15672:15672" #Management UI http://localhost:15672/
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+      
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "status" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - EcommerceMicroservicesNetwork
     
     #=================================# 
     # Product Service
@@ -117,6 +140,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     
     environment:
       - MONGODBSETTINGS__CONNECTIONSTRING=mongodb://productUser:productPass123@mongo:27017/productdb?authSource=productdb
@@ -128,6 +153,10 @@ services:
       - consul__port=8500
       - Redis__Host=redis
       - Redis__Port=6379
+      - RabbitMQ__HostName=rabbitmq
+      - RabbitMQ__Port=5672
+      - RabbitMQ__UserName=${RABBITMQ_DEFAULT_USER}
+      - RabbitMQ__Password=${RABBITMQ_DEFAULT_PASS}
     healthcheck:
       disable: true #TODO: showing unhealthy so disabled for now
       #test: [ "CMD", "curl", "-f", "http://localhost:5191/health" ]
@@ -146,6 +175,7 @@ networks:
     name: EcommerceMicroservicesNetwork
 volumes:
   mongodb-data:
+  rabbitmq-data:
 
 #docker compose up -d --build
 #docker compose build product-service
