@@ -8,6 +8,8 @@
 using common_utils.CommonTypes;
 using HotChocolate;
 using HotChocolate.Subscriptions;
+using messaging.Contracts;
+using messaging.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using product_service.GraphQL.GraphQLMutation;
@@ -25,6 +27,8 @@ public class MutationTest
     private readonly Mock<ProductMapper>_productMapperMock;
     private readonly Mock<IProductService> _productServiceMock;
     private readonly Mock<ITopicEventSender> _topicEventSenderMock;
+    //private readonly Mock<IMessagePublisher> _messagePublisherMock;
+    private readonly Mock<IEventPublisher> _eventPublisherMock;
     private readonly Mutation _systemUnderTest;
 
     public MutationTest()
@@ -33,11 +37,16 @@ public class MutationTest
         _loggerMock = new Mock<ILogger<Mutation>>();
         _productMapperMock = new Mock<ProductMapper>();
         _topicEventSenderMock = new Mock<ITopicEventSender>();
+        //_messagePublisherMock = new Mock<IMessagePublisher>();
+        _eventPublisherMock = new Mock<IEventPublisher>();
         _systemUnderTest = new Mutation(
             _loggerMock.Object,
             _productServiceMock.Object,
             _productMapperMock.Object,
-            _topicEventSenderMock.Object
+            _topicEventSenderMock.Object,
+            _eventPublisherMock.Object
+            
+            
         );
     }
 
@@ -45,7 +54,7 @@ public class MutationTest
     /// Tests the AddProduct mutation to ensure it adds a product and publishes an event.
     /// </summary>
     [Fact]
-    public async Task AddProduct_ShouldAddProductAndPublishEvent()
+    public async Task AddProduct_ShouldAddProductSendSubscriptionAndPublishEventToRabbitMQ()
     {
         // Arrange
         var productCreateDto = new ProductCreateDto(
@@ -53,6 +62,7 @@ public class MutationTest
             "This is a test product",
             10.0m,
             50,
+            40,
             "Toys",
             DateTime.Now,
             DateTime.Now.AddYears(1)
@@ -112,6 +122,12 @@ public class MutationTest
             It.IsAny<ProductDto>(),
             It.IsAny<CancellationToken>()), Times.Once);
         
+        //verify publish to rabbitmq was called
+        _eventPublisherMock.Verify(m => m.PublishAsync<ProductCreatedEvent>(
+            It.Is<ProductCreatedEvent>(e => e.Name == "Test Product"),
+            
+            It.IsAny<CancellationToken>()), Times.Once);
+        
         //verify create async was called
         _productServiceMock.Verify(s => s.CreateAsync(product, It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -143,6 +159,7 @@ public class MutationTest
             "This is a test product",
             10.0m,
             50,
+            40,
             "InvalidCategory", // Invalid category
             DateTime.Now,
             DateTime.Now.AddYears(1)
@@ -166,6 +183,7 @@ public class MutationTest
             "This is an updated product",
             10.0m,
             100,
+            50,
             "Electronics"
         );
         var product = new Product()
@@ -240,6 +258,7 @@ public class MutationTest
             "This product does not exist",
             10.0m,
             100,
+            50,
             "Electronics"
         );
 

@@ -35,9 +35,10 @@ public class ProductListUpdateDtoValidatorTest
                 "This is an updated product description.",
                 49.99m,
                 150,
+                50,
                 "Electronics"
                 ),
-            new ProductUpdateDto ("Another Product", null, null, null, null)
+            new ProductUpdateDto ("Another Product", null, null, null, null, null)
         };
 
         // Act

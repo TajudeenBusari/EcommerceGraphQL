@@ -28,6 +28,7 @@ public class ProductCreateValidatorTest
             "This is a sample product description.",
             99.99m,
             100,
+            50,
             "Electronics",
             DateTime.UtcNow.AddMonths(-1),
             DateTime.UtcNow.AddYears(1)
