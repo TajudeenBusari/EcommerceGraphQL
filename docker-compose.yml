@@ -29,7 +29,7 @@ services:
       timeout: 10s
       retries: 5
     
-    #=================================#
+  #=================================#
     # Redis Service
   #=================================#
   redis:
@@ -46,7 +46,7 @@ services:
       timeout: 10s
       retries: 5
     
-  #=================================#
+    #=================================#
     # Mongo Express Service
   #=================================#
   mongo-express:
@@ -94,8 +94,8 @@ services:
     
     networks:
       - EcommerceMicroservicesNetwork
-
-  #=================================#
+    
+    #=================================#
     # RabbitMQ Service
   #=================================#
   rabbitmq:
@@ -109,7 +109,7 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
-      
+    
     healthcheck:
       test: [ "CMD", "rabbitmq-diagnostics", "status" ]
       interval: 30s

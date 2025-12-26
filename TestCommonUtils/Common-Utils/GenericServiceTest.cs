@@ -1,9 +1,7 @@
-// <copyright file="GenericServiceTest"
-//Author="tjtechy">
-//EcommerceMicroservicesDotNet
-//Copyright (C) TJTECHY
-//</copyright>
-
+// <copyright file = "GenericServiceTest.cs" company = "TJTECHY">
+//     Copyright (c) TJTECHY.All rights reserved.
+// EcommerceMicroservicesDotNet
+// </copyright>
 
 using common_utils.Shared.Repository;
 using common_utils.Shared.Service;
@@ -11,6 +9,7 @@ using HotChocolate;
 using Moq;
 
 namespace TestCommonUtils.Common_Utils;
+
 /**
  * Unit tests for GenericService<T>.
  * TestProductService framework like xUnit do not support generic test classes directly.
@@ -38,16 +37,16 @@ public class GenericServiceTest
     {
         // Arrange
         var testId = Guid.NewGuid();
-        
+
         //What will be returned when T is requested
         var testEntity = new TestEntity { Id = testId };
-        
+
         _repositoryMock.Setup(r => r.GetByIdAsync(testId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(testEntity);
-        
+
         // Act
         var result = await _service.GetByIdAsync(testId);
-        
+
         // Assert
         Assert.Equal(testEntity, result);
     }
@@ -63,13 +62,15 @@ public class GenericServiceTest
 #pragma warning disable CS8620 // Argument cannot be used for parameter due to differences in the nullability of reference types.
         _repositoryMock.Setup(r => r.GetByIdAsync(testId, It.IsAny<CancellationToken>()))
 #pragma warning restore CS8620 // Argument cannot be used for parameter due to differences in the nullability of reference types.
+#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
             .ReturnsAsync((TestEntity)null);
-        
+#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+
         // Act & Assert
         var exception = await Assert.ThrowsAsync<GraphQLException>(() => _service.GetByIdAsync(testId));
         Assert.Contains("was not found", exception.Message);
     }
-    
+
     /// <summary>
     /// TestProductService for GetAllAsync.
     /// </summary>
@@ -79,20 +80,20 @@ public class GenericServiceTest
         // Arrange
         var testEntities = new List<TestEntity>
         {
-            new TestEntity { Id = Guid.NewGuid() },
-            new TestEntity { Id = Guid.NewGuid() }
+            new() { Id = Guid.NewGuid() },
+            new() { Id = Guid.NewGuid() }
         };
-        
+
         _repositoryMock.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(testEntities);
-        
+
         // Act
         var result = await _service.GetAllAsync();
-        
+
         // Assert
         Assert.Equal(testEntities, result);
     }
-    
+
     /// <summary>
     /// Tests for CreateAsync.
     /// </summary>
@@ -133,12 +134,18 @@ public class GenericServiceTest
         var updatedEntity = new TestEntity { Id = testId };
 #pragma warning disable CS8620 // Argument cannot be used for parameter due to differences in the nullability of reference types.
         _repositoryMock.Setup(r => r.GetByIdAsync(testId, It.IsAny<CancellationToken>()))
+            
 #pragma warning restore CS8620 // Argument cannot be used for parameter due to differences in the nullability of reference types.
+#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
+            
             .ReturnsAsync((TestEntity)null);
+        
+#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+        
         var exception = await Assert.ThrowsAsync<GraphQLException>(() => _service.UpdateAsync(testId, updatedEntity));
         Assert.Contains("was not found", exception.Message);
     }
-    
+
     /// <summary>
     /// Tests for DeleteAsync when the entity exists.
     /// </summary>
@@ -152,11 +159,8 @@ public class GenericServiceTest
         _repositoryMock.Setup(r => r.DeleteAsync(testId, It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask)
             .Verifiable();
-            
+
         await _service.DeleteAsync(testId);
         _repositoryMock.Verify();
-        
     }
-
 }
-

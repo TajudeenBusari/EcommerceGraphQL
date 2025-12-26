@@ -1,9 +1,7 @@
-// <copyright file="GenericMongoRepositoryTest"
-//Author="tjtechy">
-//EcommerceMicroservicesDotNet
-//Copyright (C) TJTECHY
-//</copyright>
-
+// <copyright file = "GenericMongoRepositoryTest.cs" company = "TJTECHY">
+//     Copyright (c) TJTECHY.All rights reserved.
+// EcommerceMicroservicesDotNet
+// </copyright>
 
 using common_utils.Shared.Repository;
 using MongoDB.Driver;
@@ -15,17 +13,16 @@ public class GenericMongoRepositoryTest
 {
     private readonly Mock<IMongoCollection<TestEntity>> _collection;
     private readonly GenericMongoRepository<TestEntity> _repository;
-   
+
 
     public GenericMongoRepositoryTest()
     {
         _collection = new Mock<IMongoCollection<TestEntity>>();
         var databaseMock = new Mock<IMongoDatabase>();
-        databaseMock.Setup(db => db.GetCollection<TestEntity>("TestEntities",null))
+        databaseMock.Setup(db => db.GetCollection<TestEntity>("TestEntities", null))
             .Returns(_collection.Object);
         //create repository instance
         _repository = new GenericMongoRepository<TestEntity>(databaseMock.Object, "TestEntities");
-        
     }
 
     /// <summary>
@@ -37,24 +34,24 @@ public class GenericMongoRepositoryTest
         //Arrange
         var entities = new List<TestEntity>
         {
-            new TestEntity { Id = Guid.NewGuid() },
-            new TestEntity { Id = Guid.NewGuid() }
+            new() { Id = Guid.NewGuid() },
+            new() { Id = Guid.NewGuid() }
         };
-        
+
         var mockCursor = new Mock<IAsyncCursor<TestEntity>>();
         mockCursor.SetupSequence(c => c.MoveNextAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(true)
             .ReturnsAsync(false);
-       
+
         mockCursor.SetupGet(c => c.Current).Returns(entities);
         mockCursor.Setup(c => c.Dispose());
-        
+
         _collection.Setup(c => c.FindSync(
             It.IsAny<FilterDefinition<TestEntity>>(),
             It.IsAny<FindOptions<TestEntity, TestEntity>>(),
             It.IsAny<CancellationToken>()
-            )).Returns(mockCursor.Object);
-        
+        )).Returns(mockCursor.Object);
+
         //Act
         var result = await _repository.GetAllAsyncByFindSync();
         //Assert
@@ -77,7 +74,7 @@ public class GenericMongoRepositoryTest
             It.IsAny<InsertOneOptions>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }
-    
+
     /// <summary>
     /// Tests CreateAsync method to ensure it passes the CancellationToken correctly.
     /// </summary>
@@ -98,7 +95,7 @@ public class GenericMongoRepositoryTest
             It.IsAny<InsertOneOptions>(),
             cancellationToken), Times.Once);
     }
-    
+
     /// <summary>
     /// Tests CreateAsync method to ensure it uses default InsertOneOptions when none are provided.
     /// </summary>
@@ -107,10 +104,10 @@ public class GenericMongoRepositoryTest
     {
         // Arrange
         var testEntity = new TestEntity { Id = Guid.NewGuid() };
-        
+
         // Act
         await _repository.CreateAsync(testEntity, CancellationToken.None);
-        
+
         // Assert
         _collection.Verify(c => c.InsertOneAsync(
             testEntity,
@@ -128,15 +125,15 @@ public class GenericMongoRepositoryTest
         var testId = Guid.NewGuid();
         var testEntity = new TestEntity { Id = testId };
         var updatedEntity = new TestEntity { Id = testEntity.Id };
-        
+
         _collection.Setup(c => c.FindOneAndReplaceAsync(
             It.IsAny<FilterDefinition<TestEntity>>(),
             updatedEntity,
             It.IsAny<FindOneAndReplaceOptions<TestEntity>>(),
             It.IsAny<CancellationToken>()
-            )).ReturnsAsync(updatedEntity);
+        )).ReturnsAsync(updatedEntity);
         //Act
-        var result =  await  _repository.UpdateAsync(testId, updatedEntity);
+        var result = await _repository.UpdateAsync(testId, updatedEntity);
         //Assert
         Assert.Equal(updatedEntity.Id, result.Id);
         _collection.Verify(c => c.FindOneAndReplaceAsync(
@@ -157,7 +154,7 @@ public class GenericMongoRepositoryTest
         _collection.Setup(c => c.DeleteOneAsync(
             It.IsAny<FilterDefinition<TestEntity>>(),
             It.IsAny<CancellationToken>()
-            )).ReturnsAsync(new DeleteResult.Acknowledged(1));
+        )).ReturnsAsync(new DeleteResult.Acknowledged(1));
         //Act
         await _repository.DeleteAsync(testId);
         //Assert

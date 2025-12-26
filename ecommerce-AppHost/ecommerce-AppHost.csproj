@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <Sdk Name="Aspire.AppHost.Sdk" Version="9.4.2" />
+    <!--Sdk Name="Aspire.AppHost.Sdk" Version="13.1.0"/-->
+
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net9.0</TargetFramework>
+        <RootNamespace>ecommerce_AppHost</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <IsAspireHost>true</IsAspireHost>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Aspire Hosting Packages 13.1.0 -->
+        <PackageReference Include="Aspire.Hosting.AppHost" Version="9.4.2" />
+        <PackageReference Include="Aspire.Hosting.MongoDB" Version="9.4.2" />
+        <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="9.4.2" />
+        <PackageReference Include="Aspire.Hosting.Redis" Version="9.4.2" />
+        <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\product-service\product-service.csproj"/>
+    </ItemGroup>
+
+</Project>

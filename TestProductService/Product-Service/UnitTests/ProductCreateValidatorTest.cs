@@ -1,25 +1,25 @@
-// <copyright file="ProductCreateValidatorTest"
-//Author="tjtechy">
-//EcommerceMicroservicesDotNet
-//Copyright (C) TJTECHY
-//</copyright>
-
+// <copyright file = "ProductCreateValidatorTest.cs" company = "TJTECHY">
+//     Copyright (c) TJTECHY.All rights reserved.
+// EcommerceMicroservicesDotNet
+// </copyright>
 
 using product_service.Models.dto;
 using product_service.Service;
 
 namespace TestProductService.Product_Service.UnitTests;
+
 /// <summary>
 /// This test class already covers the ProductUpdateValidator as well.
 /// </summary>
 public class ProductCreateValidatorTest
 {
     private readonly ProductCreateValidator _validator;
+
     public ProductCreateValidatorTest()
     {
         _validator = new ProductCreateValidator();
     }
-    
+
     // Helper method to create valid command
     private ProductCreateDto CreateValidProduct()
     {
@@ -32,7 +32,7 @@ public class ProductCreateValidatorTest
             "Electronics",
             DateTime.UtcNow.AddMonths(-1),
             DateTime.UtcNow.AddYears(1)
-            );
+        );
     }
 
     /// <summary>
@@ -59,12 +59,12 @@ public class ProductCreateValidatorTest
         product = product with { ProductName = "" };
         var result = _validator.Validate(product);
         Assert.False(result.IsValid);
-       
-        Assert.Contains(result.Errors, 
-            e => e.PropertyName == "ProductName" 
-                                            && e.ErrorMessage.Contains("Product name is required."));
+
+        Assert.Contains(result.Errors,
+            e => e.PropertyName == "ProductName"
+                 && e.ErrorMessage.Contains("Product name is required."));
     }
-    
+
     /// <summary>
     /// Tests that a too short product name returns a validation error.
     /// </summary>
@@ -75,12 +75,12 @@ public class ProductCreateValidatorTest
         product = product with { ProductName = "AB" };
         var result = _validator.Validate(product);
         Assert.False(result.IsValid);
-       
-        Assert.Contains(result.Errors, 
-            e => e.PropertyName == "ProductName" 
-                                            && e.ErrorMessage.Contains("at least 3 characters long."));
+
+        Assert.Contains(result.Errors,
+            e => e.PropertyName == "ProductName"
+                 && e.ErrorMessage.Contains("at least 3 characters long."));
     }
-    
+
     /// <summary>
     /// Tests that a too long product name returns a validation error.
     /// </summary>
@@ -91,12 +91,12 @@ public class ProductCreateValidatorTest
         product = product with { ProductName = new string('A', 51) };
         var result = _validator.Validate(product);
         Assert.False(result.IsValid);
-       
-        Assert.Contains(result.Errors, 
-            e => e.PropertyName == "ProductName" 
-                                            && e.ErrorMessage.Contains("no more than 50 characters long."));
+
+        Assert.Contains(result.Errors,
+            e => e.PropertyName == "ProductName"
+                 && e.ErrorMessage.Contains("no more than 50 characters long."));
     }
-    
+
     /// <summary>
     /// Tests that an invalid product description returns a validation error.
     /// </summary>
@@ -107,12 +107,12 @@ public class ProductCreateValidatorTest
         product = product with { ProductDescription = "" };
         var result = _validator.Validate(product);
         Assert.False(result.IsValid);
-       
-        Assert.Contains(result.Errors, 
-            e => e.PropertyName == "ProductDescription" 
-                                            && e.ErrorMessage.Contains("Product description is required."));
+
+        Assert.Contains(result.Errors,
+            e => e.PropertyName == "ProductDescription"
+                 && e.ErrorMessage.Contains("Product description is required."));
     }
-    
+
     /// <summary>
     /// Tests that a too long product description returns a validation error.
     /// </summary>
@@ -123,10 +123,10 @@ public class ProductCreateValidatorTest
         product = product with { ProductDescription = new string('A', 501) };
         var result = _validator.Validate(product);
         Assert.False(result.IsValid);
-       
-        Assert.Contains(result.Errors, 
-            e => e.PropertyName == "ProductDescription" 
-                                            && e.ErrorMessage.Contains("no more than 500 characters long."));
+
+        Assert.Contains(result.Errors,
+            e => e.PropertyName == "ProductDescription"
+                 && e.ErrorMessage.Contains("no more than 500 characters long."));
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public class ProductCreateValidatorTest
             e => e.PropertyName == "ProductPrice"
                  && e.ErrorMessage.Contains("less than or equal to 1,000,000."));
     }
-    
+
     /// <summary>
     /// Tests that a product price with too many decimal places returns a validation error.
     /// </summary>
@@ -215,7 +215,7 @@ public class ProductCreateValidatorTest
             e => e.PropertyName == "ProductCategory"
                  && e.ErrorMessage.Contains("is not valid."));
     }
-    
+
     /// <summary>
     /// Tests that an empty product category returns a validation error.
     /// </summary>
@@ -245,7 +245,7 @@ public class ProductCreateValidatorTest
             e => e.PropertyName == "ManufacturedDate"
                  && e.ErrorMessage.Contains("cannot be in the future."));
     }
-    
+
     /// <summary>
     /// Tests that a manufactured date before 2010 returns a validation error.
     /// </summary>
@@ -260,7 +260,7 @@ public class ProductCreateValidatorTest
             e => e.PropertyName == "ManufacturedDate"
                  && e.ErrorMessage.Contains("cannot be older than 2010."));
     }
-    
+
     /// <summary>
     /// Tests that an expiry date in the past returns a validation error.
     /// </summary>
@@ -275,7 +275,7 @@ public class ProductCreateValidatorTest
             e => e.PropertyName == "ExpiryDate"
                  && e.ErrorMessage.Contains("cannot be in the past."));
     }
-    
+
     /// <summary>
     /// Tests that an expiry date earlier than the manufactured date returns a validation error.
     /// </summary>
@@ -283,8 +283,8 @@ public class ProductCreateValidatorTest
     public void Validate_ExpiryDateLessThanManufacturedDate_ReturnsError()
     {
         var product = CreateValidProduct();
-        product = product with 
-        { 
+        product = product with
+        {
             ManufacturedDate = DateTime.UtcNow.AddMonths(-1),
             ExpiryDate = DateTime.UtcNow.AddMonths(-2)
         };
@@ -294,7 +294,7 @@ public class ProductCreateValidatorTest
             e => e.PropertyName == "ExpiryDate"
                  && e.ErrorMessage.Contains("must be after the manufactured date."));
     }
-    
+
     /// <summary>
     /// Tests that an expiry date more than 5 years from the present returns a validation error.
     /// </summary>

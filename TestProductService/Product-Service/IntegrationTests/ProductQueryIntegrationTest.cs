@@ -1,13 +1,10 @@
-// <copyright file="ProductQueryIntegrationTest"
-//Author="tjtechy">
-//EcommerceMicroservicesDotNet
-//Copyright (C) TJTECHY
-//</copyright>
-
+// <copyright file = "ProductQueryIntegrationTest.cs" company = "TJTECHY">
+//     Copyright (c) TJTECHY.All rights reserved.
+// EcommerceMicroservicesDotNet
+// </copyright>
 
 namespace TestProductService.Product_Service.IntegrationTests;
 
 public class ProductQueryIntegrationTest
 {
-    
 }
