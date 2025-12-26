@@ -1,9 +1,7 @@
-// <copyright file="MutationTest"
-//Author="tjtechy">
-//EcommerceMicroservicesDotNet
-//Copyright (C) TJTECHY
-//</copyright>
-
+// <copyright file = "MutationTest.cs" company = "TJTECHY">
+//     Copyright (c) TJTECHY.All rights reserved.
+// EcommerceMicroservicesDotNet
+// </copyright>
 
 using common_utils.CommonTypes;
 using HotChocolate;
@@ -24,9 +22,11 @@ namespace TestProductService.Product_Service.UnitTests;
 public class MutationTest
 {
     private readonly Mock<ILogger<Mutation>> _loggerMock;
-    private readonly Mock<ProductMapper>_productMapperMock;
+    private readonly Mock<ProductMapper> _productMapperMock;
     private readonly Mock<IProductService> _productServiceMock;
+
     private readonly Mock<ITopicEventSender> _topicEventSenderMock;
+
     //private readonly Mock<IMessagePublisher> _messagePublisherMock;
     private readonly Mock<IEventPublisher> _eventPublisherMock;
     private readonly Mutation _systemUnderTest;
@@ -45,8 +45,6 @@ public class MutationTest
             _productMapperMock.Object,
             _topicEventSenderMock.Object,
             _eventPublisherMock.Object
-            
-            
         );
     }
 
@@ -67,7 +65,7 @@ public class MutationTest
             DateTime.Now,
             DateTime.Now.AddYears(1)
         );
-        var product = new Product()
+        var product = new Product
         {
             Id = Guid.NewGuid(),
             ProductName = productCreateDto.ProductName,
@@ -79,7 +77,7 @@ public class MutationTest
             ExpiryDate = productCreateDto.ExpiryDate,
             UpdatedAt = DateTime.Now
         };
-        
+
         var productDto = new ProductDto(
             product.Id,
             product.ProductName,
@@ -91,22 +89,24 @@ public class MutationTest
             product.ManufacturedDate,
             product.UpdatedAt
         );
-        
+
         //mock the mapper
         _productMapperMock.Setup(m => m.MapFromProductCreateDtoToProduct(productCreateDto))
             .Returns(product);
-        
+
         //mock
-        _productServiceMock.Setup(s => s.CreateAsync(It.Is<Product>(p => p.ProductName == "Test Product"),It.IsAny<CancellationToken>()))
+        _productServiceMock.Setup(s =>
+                s.CreateAsync(It.Is<Product>(p => p.ProductName == "Test Product"), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => product);
-        
+
         //mock the mapper to map back to dto
-        _productMapperMock.Setup(m => m.MapFromProductToProductDto(It.Is<Product>(p => p.ProductName == "Test Product")))
+        _productMapperMock
+            .Setup(m => m.MapFromProductToProductDto(It.Is<Product>(p => p.ProductName == "Test Product")))
             .Returns(productDto);
-        
+
         //Act
         var result = await _systemUnderTest.AddProduct(productCreateDto);
-        
+
         // Assert
         Assert.NotNull(result);
         var data = Assert.IsType<ApiResult<ProductDto>>(result);
@@ -115,23 +115,22 @@ public class MutationTest
         Assert.Equal("Product added successfully", data.message);
         Assert.NotNull(data.data);
         Assert.Equal("Test Product", data.data?.Name);
-        
+
         // Verify that the event was published
         _topicEventSenderMock.Verify(t => t.SendAsync(
             nameof(Subscription.ProductAdded),
             It.IsAny<ProductDto>(),
             It.IsAny<CancellationToken>()), Times.Once);
-        
+
         //verify publish to rabbitmq was called
         _eventPublisherMock.Verify(m => m.PublishAsync<ProductCreatedEvent>(
             It.Is<ProductCreatedEvent>(e => e.Name == "Test Product"),
-            
             It.IsAny<CancellationToken>()), Times.Once);
-        
+
         //verify create async was called
         _productServiceMock.Verify(s => s.CreateAsync(product, It.IsAny<CancellationToken>()), Times.Once);
     }
-    
+
     /// <summary>
     /// Tests the AddProduct mutation to ensure it throws ArgumentNullException when ProductCreateDto is null.
     /// </summary>
@@ -145,7 +144,7 @@ public class MutationTest
         await Assert.ThrowsAsync<ArgumentNullException>(async () =>
             await _systemUnderTest.AddProduct(productCreateDto!));
     }
-    
+
     /// <summary>
     /// TODO: The Add Product mutation should validate the ProductCategory and throw an error if it's invalid.
     /// Logic may be included in the resolver or in the service layer.
@@ -186,10 +185,12 @@ public class MutationTest
             50,
             "Electronics"
         );
-        var product = new Product()
+        var product = new Product
         {
             Id = productId,
-            ProductName = productUpdateDto.ProductName!, //it is nullable in the dto but we are providing the value here so it's safe to use !
+            ProductName =
+                productUpdateDto
+                    .ProductName!, //it is nullable in the dto but we are providing the value here so it's safe to use !
             ProductDescription = productUpdateDto.ProductDescription!,
             ProductPrice = 10.0m,
             ProductQuantity = 100,
@@ -244,7 +245,7 @@ public class MutationTest
             It.IsAny<ProductDto>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }
-    
+
     /// <summary>
     /// Tests the UpdateProduct mutation to ensure it throws GraphQLException when the product does not exist.
     /// </summary>
@@ -262,7 +263,7 @@ public class MutationTest
             "Electronics"
         );
 
-        var product = new Product()
+        var product = new Product
         {
             Id = productId,
             ProductName = productUpdateDto.ProductName!,
@@ -311,7 +312,7 @@ public class MutationTest
     {
         // Arrange
         var productId = Guid.NewGuid();
-        var product = new Product()
+        var product = new Product
         {
             Id = productId,
             ProductName = "Product to Delete",
@@ -324,11 +325,11 @@ public class MutationTest
             ExpiryDate = DateTime.UtcNow.AddYears(1),
             UpdatedAt = DateTime.Now
         };
-        
+
         //mock service to return the product
         _productServiceMock.Setup(s => s.GetByIdAsync(productId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(product);
-        
+
         //mock the service delete method
         _productServiceMock.Setup(s => s.DeleteAsync(productId, It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -340,15 +341,14 @@ public class MutationTest
         Assert.True(data.flag);
         Assert.Equal(StatusCode.SUCCESS, data.code);
         Assert.Equal("Product deleted successfully", data.message);
-        
+
         // Verify that the delete method was called
         _productServiceMock.Verify(s => s.DeleteAsync(productId, It.IsAny<CancellationToken>()), Times.Once);
-        
+
         // Verify that the event was published
         _topicEventSenderMock.Verify(t => t.SendAsync(
             nameof(Subscription.ProductDeleted),
             It.IsAny<Guid>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }
-
 }

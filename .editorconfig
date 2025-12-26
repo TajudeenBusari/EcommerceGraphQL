@@ -1,0 +1,37 @@
+root = true
+
+[*.cs]
+
+# Optional: Keep file_header_template for Code Cleanup
+# This ensures consistency between new and existing files
+file_header_template = <copyright file = "{fileName}" company = "TJTECHY">\n    Copyright (c) TJTECHY.All rights reserved.\nEcommerceMicroservicesDotNet\n</copyright>
+dotnet_diagnostic.SA1633.severity = none
+dotnet_diagnostic.SA1601.severity = none
+dotnet_diagnostic.SA1602.severity = none
+dotnet_diagnostic.SA1611.severity = none
+dotnet_diagnostic.SA1615.severity = none
+dotnet_diagnostic.SA1623.severity = none
+dotnet_diagnostic.SA1629.severity = none
+dotnet_diagnostic.SA1636.severity = none
+dotnet_diagnostic.SA1642.severity = none
+dotnet_diagnostic.SA1649.severity = none
+dotnet_diagnostic.SA1652.severity = none
+# Disable these temporarily while you fix others
+dotnet_diagnostic.SA1005.severity = none # Single line comment spacing
+dotnet_diagnostic.SA1028.severity = none # Trailing whitespace  
+dotnet_diagnostic.SA1516.severity = none # Missing blank lines
+dotnet_diagnostic.SA1101.severity = none # "this." prefix
+dotnet_diagnostic.SA1309.severity = none # Underscore in fields
+dotnet_diagnostic.SA1300.severity = none
+dotnet_diagnostic.SA1600.severity = none
+dotnet_diagnostic.SA1127.severity = none
+dotnet_diagnostic.SA1101.severity = none
+dotnet_diagnostic.SA1516.severity = none
+dotnet_diagnostic.SA1028.severity = none
+dotnet_diagnostic.SA1200.severity = none
+dotnet_diagnostic.SA1310.severity = none
+dotnet_diagnostic.SA1313.severity = none
+dotnet_diagnostic.SA0001.severity = none
+dotnet_diagnostic.SA1300.severity = none  # For lowercase field/property warnings
+[*.New.cs]  # Pattern for new files
+dotnet_diagnostic.SA1200.severity = warning

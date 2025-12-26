@@ -1,9 +1,7 @@
-// <copyright file="QueryTest"
-//Author="tjtechy">
-//EcommerceMicroservicesDotNet
-//Copyright (C) TJTECHY
-//</copyright>
-
+// <copyright file = "QueryTest.cs" company = "TJTECHY">
+//     Copyright (c) TJTECHY.All rights reserved.
+// EcommerceMicroservicesDotNet
+// </copyright>
 
 using common_utils.CommonTypes;
 using HotChocolate;
@@ -20,12 +18,13 @@ namespace TestProductService.Product_Service.UnitTests;
 public class QueryTest
 {
     private readonly Mock<IProductService> _productServiceMock;
+
     //WE USE THE REAL MAPPER INSTEAD OF MOCKING IT
     private readonly ProductMapper _productMapper;
     private readonly Mock<ILogger<Query>> _loggerMock;
     private readonly Query _systemUnderTest;
     private readonly List<Product> _products;
-    
+
     public QueryTest()
     {
         _productServiceMock = new Mock<IProductService>();
@@ -33,11 +32,11 @@ public class QueryTest
         _productMapper = new ProductMapper();
         _loggerMock = new Mock<ILogger<Query>>();
         _systemUnderTest = new Query(_loggerMock.Object, _productServiceMock.Object, _productMapper);
-        
+
         //Sample products for testing
-        _products = new List<Product>()
+        _products = new List<Product>
         {
-            new Product()
+            new()
             {
                 Id = Guid.NewGuid(),
                 ProductName = "Test Product 1",
@@ -46,26 +45,24 @@ public class QueryTest
                 ProductQuantity = 100,
                 ProductCategory = "Toys",
                 InitialStock = 1000,
-                ManufacturedDate =  DateTime.Now,
+                ManufacturedDate = DateTime.Now,
                 ExpiryDate = DateTime.Now.AddYears(1),
-                UpdatedAt =  DateTime.Now,
+                UpdatedAt = DateTime.Now
             },
-            new Product()
+            new()
             {
-                Id =  Guid.NewGuid(),
+                Id = Guid.NewGuid(),
                 ProductName = "Test Product 2",
                 ProductDescription = "Test Product 2",
                 ProductPrice = 10.0m,
                 ProductQuantity = 200,
                 ProductCategory = "Electronics",
                 InitialStock = 2000,
-                ManufacturedDate =  DateTime.Now,
+                ManufacturedDate = DateTime.Now,
                 ExpiryDate = DateTime.Now.AddYears(2),
-                UpdatedAt =  DateTime.Now,
-            },
-            
+                UpdatedAt = DateTime.Now
+            }
         };
-
     }
 
     /// <summary>
@@ -77,10 +74,10 @@ public class QueryTest
         // Arrange
         _productServiceMock.Setup(s => s.GetAllAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(_products);
-        
+
         //Act
         var result = await _systemUnderTest.GetAllProducts();
-        
+
         //Assert
         Assert.NotNull(result);
         var data = Assert.IsType<ApiResult<IEnumerable<ProductDto>>>(result);
@@ -142,7 +139,8 @@ public class QueryTest
                     .SetCode("NOT_FOUND")
                     .Build()));
         //Act & Assert
-        var exception = await Assert.ThrowsAsync<GraphQLException>(() => _systemUnderTest.GetProductById(nonExistentProductId));
+        var exception =
+            await Assert.ThrowsAsync<GraphQLException>(() => _systemUnderTest.GetProductById(nonExistentProductId));
         Assert.Contains("was not found", exception.Message);
     }
 }

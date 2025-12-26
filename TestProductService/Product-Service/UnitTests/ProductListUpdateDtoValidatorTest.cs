@@ -1,9 +1,7 @@
-// <copyright file="ProductListUpdateDtoValidatorTest"
-//Author="tjtechy">
-//EcommerceMicroservicesDotNet
-//Copyright (C) TJTECHY
-//</copyright>
-
+// <copyright file = "ProductListUpdateDtoValidatorTest.cs" company = "TJTECHY">
+//     Copyright (c) TJTECHY.All rights reserved.
+// EcommerceMicroservicesDotNet
+// </copyright>
 
 using product_service.Models.dto;
 using product_service.Service;
@@ -30,15 +28,15 @@ public class ProductListUpdateDtoValidatorTest
         //valid list with two valid product updates
         var productUpdates = new List<ProductUpdateDto>
         {
-            new ProductUpdateDto (
+            new(
                 "Updated Product",
                 "This is an updated product description.",
                 49.99m,
                 150,
                 50,
                 "Electronics"
-                ),
-            new ProductUpdateDto ("Another Product", null, null, null, null, null)
+            ),
+            new("Another Product", null, null, null, null, null)
         };
 
         // Act
@@ -55,12 +53,11 @@ public class ProductListUpdateDtoValidatorTest
     public void Validate_EmptyList_ReturnsError()
     {
         // Arrange
-        var productUpdates = new List<ProductUpdateDto>(); 
+        var productUpdates = new List<ProductUpdateDto>();
         // Act
         var result = _validator.Validate(productUpdates);
         // Assert
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, e => e.ErrorMessage == "At least one product update is required.");
     }
-
 }

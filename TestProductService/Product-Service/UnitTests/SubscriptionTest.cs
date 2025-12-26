@@ -1,9 +1,7 @@
-// <copyright file="SubscriptionTest"
-//Author="tjtechy">
-//EcommerceMicroservicesDotNet
-//Copyright (C) TJTECHY
-//</copyright>
-
+// <copyright file = "SubscriptionTest.cs" company = "TJTECHY">
+//     Copyright (c) TJTECHY.All rights reserved.
+// EcommerceMicroservicesDotNet
+// </copyright>
 
 namespace TestProductService.Product_Service.UnitTests;
 
