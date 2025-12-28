@@ -1,6 +1,7 @@
 services:
   #=================================#
   # MongoDB Service
+  #In production, separate mongodb instances would be used for different services.
   #=================================#
   mongo:
     image: mongo:7.0
@@ -10,16 +11,25 @@ services:
       - "27017:27017"
     volumes:
       - mongodb-data:/data/db
+      # Products DB Initialization Script
       - type: bind
         source: ${PROJECT_ROOT}/common-utils/databases/productmongodb-init.js
-        target: /docker-entrypoint-initdb.d/init-mongo.js
+        target: /docker-entrypoint-initdb.d/product-init-mongo.js
         read_only: true
+        
+      # Inventory DB Initialization Script
+      - type: bind
+        source: ${PROJECT_ROOT}/common-utils/databases/inventorymongodb-init.js
+        target: /docker-entrypoint-initdb.d/inventory-init-mongo.js
+        read_only: true
+        
     env_file:
       - .env
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
-      MONGO_INITDB_DATABASE: productdb
+      #MONGO_INITDB_DATABASE: productdb NO NEED FOR THIS AS WE ARE CREATING MULTIPLE DBS VIA SCRIPTS
+      
     networks:
       - EcommerceMicroservicesNetwork
     healthcheck:
@@ -120,7 +130,7 @@ services:
     
     #=================================# 
     # Product Service
-    #http://localhost:5191/graphql
+    # http://localhost:5191/graphql
   #=================================#
   product-service:
     container_name: product-service
@@ -166,6 +176,48 @@ services:
       retries: 5
       start_period: 20s
     
+    networks:
+      - EcommerceMicroservicesNetwork
+
+  #=================================#
+  # Inventory Service
+  # http://localhost:5063/graphql
+  #=================================#
+  inventory-service:
+    container_name: inventory-service
+    build:
+      context: ${PROJECT_ROOT}
+      dockerfile: inventory-service/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "5063:5063" #http
+      - "7163:7163" #https
+    depends_on:
+      mongo:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+     
+    environment:
+      - MONGODBSETTINGS__CONNECTIONSTRING=mongodb://inventoryUser:inventoryPass123@mongo:27017/inventorydb?authSource=inventorydb
+      - MONGODBSETTINGS__DATABASENAME=inventorydb
+      - MONGODBSETTINGS__INVENTORYCOLLECTIONNAME=inventories
+      - consul__host=consul
+      - consul__port=8500
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://0.0.0.0:5063 #;https://0.0.0.0:7163
+      - Redis__RedisUri=http://redis:6379
+    healthcheck:
+      disable: false
+      #test: [ "CMD", "curl", "-f", "http://localhost:5063/health" ]
+      test: [ "CMD", "wget", "--spider", "-q", "http://localhost:5063/health" ]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 20s
     networks:
       - EcommerceMicroservicesNetwork
 
