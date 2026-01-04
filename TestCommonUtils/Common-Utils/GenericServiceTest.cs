@@ -157,7 +157,7 @@ public class GenericServiceTest
         _repositoryMock.Setup(r => r.GetByIdAsync(testId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existingEntity);
         _repositoryMock.Setup(r => r.DeleteAsync(testId, It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask)
+            .ReturnsAsync(existingEntity)
             .Verifiable();
 
         await _service.DeleteAsync(testId);

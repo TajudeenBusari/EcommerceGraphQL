@@ -10,7 +10,6 @@ var rabbitMq = builder.AddRabbitMQ("rabbitmq", rabbitmqPassword)
     .WithContainerName("rabbitmq")
     .WithManagementPlugin();
 
-
 // Aspire native support for MongoDB: https://aspire.dev/integrations/databases/mongodb/
 //1. MongoDB Product service
 //admin
@@ -21,7 +20,7 @@ var mongoProduct = builder.AddMongoDB("mongoProduct", null, productUser, product
     .WithInitFiles(@"C:\Users\tajudeen\MicroservicesWithGraphQl\common-utils\databases\productmongodb-init.js")
     .WithContainerName("mongoProduct")
     .WithMongoExpress();
-var mongodbProduct = mongoProduct.AddDatabase("mongodb", "productdb"); //TODO: rename variable to mongodbProduct
+var mongodbProduct = mongoProduct.AddDatabase("mongodb", "productdb"); //TODO: rename variable to mongodbProduct and also in the program.cs
 
 //2. MongoDB Inventory service
 var inventoryUser = builder.AddParameter("inventoryUser");
@@ -89,11 +88,11 @@ var inventoryService = builder.AddProject<Projects.inventory_service>("inventory
     
     // Infrastructure references
     .WithReference(mongodbInventory)
-    //.WithReference(rabbitMq) will be used later for event driven communication
+    .WithReference(rabbitMq) //will be used later for event driven communication
     .WithReference(redis)
     
     // startup ordering
-    //.WaitFor(rabbitMq)
+    .WaitFor(rabbitMq)
     .WaitFor(mongodbInventory)
     .WaitFor(consul)
     .WaitFor(redis);

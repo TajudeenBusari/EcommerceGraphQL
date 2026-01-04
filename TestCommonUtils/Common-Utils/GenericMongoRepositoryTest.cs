@@ -151,15 +151,21 @@ public class GenericMongoRepositoryTest
     {
         //Arrange
         var testId = Guid.NewGuid();
-        _collection.Setup(c => c.DeleteOneAsync(
+        var expectedEntity = new TestEntity { Id = testId };
+        _collection.Setup(c => c.FindOneAndDeleteAsync(
             It.IsAny<FilterDefinition<TestEntity>>(),
+            It.IsAny<FindOneAndDeleteOptions<TestEntity>>(),
             It.IsAny<CancellationToken>()
-        )).ReturnsAsync(new DeleteResult.Acknowledged(1));
+        )).ReturnsAsync(expectedEntity);
         //Act
-        await _repository.DeleteAsync(testId);
+        var result = await _repository.DeleteAsync(testId);
         //Assert
-        _collection.Verify(c => c.DeleteOneAsync(
+        Assert.NotNull(result);
+        Assert.Equal(expectedEntity.Id, result.Id);
+        
+        _collection.Verify(c => c.FindOneAndDeleteAsync(
             It.Is<FilterDefinition<TestEntity>>(f => true),
+            It.IsAny<FindOneAndDeleteOptions<TestEntity>>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 }

@@ -35,3 +35,9 @@ dotnet_diagnostic.SA0001.severity = none
 dotnet_diagnostic.SA1300.severity = none  # For lowercase field/property warnings
 [*.New.cs]  # Pattern for new files
 dotnet_diagnostic.SA1200.severity = warning
+
+dotnet_diagnostic.SA1201.severity = warning
+dotnet_diagnostic.SA1202.severity = warning
+dotnet_diagnostic.SA1203.severity = warning
+dotnet_diagnostic.SA1204.severity = warning
+dotnet_diagnostic.SA1205.severity = warning

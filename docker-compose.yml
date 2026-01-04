@@ -107,6 +107,7 @@ services:
     
     #=================================#
     # RabbitMQ Service
+    # Management UI http://localhost:15672/
   #=================================#
   rabbitmq:
     image: rabbitmq:3.13-management
@@ -200,6 +201,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
      
     environment:
       - MONGODBSETTINGS__CONNECTIONSTRING=mongodb://inventoryUser:inventoryPass123@mongo:27017/inventorydb?authSource=inventorydb
@@ -209,9 +212,14 @@ services:
       - consul__port=8500
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://0.0.0.0:5063 #;https://0.0.0.0:7163
-      - Redis__RedisUri=http://redis:6379
+      - Redis__Host=redis
+      - Redis__Port=6379
+      - RabbitMQ__HostName=rabbitmq
+      - RabbitMQ__Port=5672
+      - RabbitMQ__UserName=${RABBITMQ_DEFAULT_USER}
+      - RabbitMQ__Password=${RABBITMQ_DEFAULT_PASS}
     healthcheck:
-      disable: false
+      disable: true
       #test: [ "CMD", "curl", "-f", "http://localhost:5063/health" ]
       test: [ "CMD", "wget", "--spider", "-q", "http://localhost:5063/health" ]
       interval: 30s

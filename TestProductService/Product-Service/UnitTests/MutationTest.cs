@@ -332,7 +332,23 @@ public class MutationTest
 
         //mock the service delete method
         _productServiceMock.Setup(s => s.DeleteAsync(productId, It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync(product);
+        
+        //mock the mapper to map back to dto
+        var productDto = new ProductDto(
+            product.Id,
+            product.ProductName,
+            product.ProductDescription,
+            product.ProductPrice,
+            product.ProductQuantity,
+            product.ProductCategory,
+            product.InitialStock,
+            product.ManufacturedDate,
+            product.UpdatedAt
+        );
+        _productMapperMock.Setup(m => m.MapFromProductToProductDto(It.Is<Product>(p => p.Id == productId)))
+            .Returns(productDto);
+        
         // Act
         var result = await _systemUnderTest.DeleteProduct(productId);
         // Assert
@@ -348,7 +364,7 @@ public class MutationTest
         // Verify that the event was published
         _topicEventSenderMock.Verify(t => t.SendAsync(
             nameof(Subscription.ProductDeleted),
-            It.IsAny<Guid>(),
+            It.IsAny<ProductDto>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 }
