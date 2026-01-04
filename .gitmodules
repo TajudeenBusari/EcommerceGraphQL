@@ -10,3 +10,6 @@
 [submodule "inventory-service"]
 	path = inventory-service
 	url = https://github.com/TajudeenBusari/graphQLInventory-Service.git
+[submodule "auth-service"]
+	path = auth-service
+	url = https://github.com/TajudeenBusari/security-service.git
