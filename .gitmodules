@@ -13,3 +13,6 @@
 [submodule "auth-service"]
 	path = auth-service
 	url = https://github.com/TajudeenBusari/security-service.git
+[submodule "order-service"]
+	path = order-service
+	url = https://github.com/TajudeenBusari/graphQLOrder-Service.git
