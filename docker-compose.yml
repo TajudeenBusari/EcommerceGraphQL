@@ -28,7 +28,6 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
-      #MONGO_INITDB_DATABASE: productdb NO NEED FOR THIS AS WE ARE CREATING MULTIPLE DBS VIA SCRIPTS
       
     networks:
       - EcommerceMicroservicesNetwork
@@ -87,7 +86,7 @@ services:
       retries: 5
     
     #=================================#
-    # Consul Service
+    # Consul Service: for service discovery
   #=================================#
   consul:
     image: hashicorp/consul:1.18
@@ -118,8 +117,8 @@ services:
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+      RabbitMQ__UserName: ${RabbitMQ__UserName}
+      RabbitMQ__Password: ${RabbitMQ__Password}
     
     healthcheck:
       test: [ "CMD", "rabbitmq-diagnostics", "status" ]
@@ -128,7 +127,32 @@ services:
       retries: 5
     networks:
       - EcommerceMicroservicesNetwork
-    
+  
+    #================================#
+    # Auth-service
+    # http://localhost:5114/swagger/index.html
+    #================================#
+  auth-service:
+    container_name: auth-service
+    build:
+      context: ${PROJECT_ROOT}
+      dockerfile: auth-service/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "5114:5114" #http
+      - "7134:7134" #https
+    environment:
+      ASPNETCORE_URLS: http://0.0.0:5114 #;https://
+      ASPNETCORE_ENVIRONMENT: Development
+      Jwt__Issuer: auth-service
+      Jwt__Audience: api-services
+      Jwt__PrivateKeyPem: ${JWT__PRIVATEKEYPEM}
+      Jwt__ExpiryMinutes: 60
+      
+    networks:
+      - EcommerceMicroservicesNetwork
+      
     #=================================# 
     # Product Service
     # http://localhost:5191/graphql
@@ -138,9 +162,8 @@ services:
     build:
       context: ${PROJECT_ROOT}
       dockerfile: product-service/Dockerfile
-    env_file:
-      - .env
-    
+    #env_file: removed to avoid importing unnecessary variables from the .env
+      #- .env
     ports:
       - "5191:5191" #http
       - "7122:7122" #https
@@ -153,21 +176,31 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      auth-service:
+        condition: service_started
     
     environment:
-      - MONGODBSETTINGS__CONNECTIONSTRING=mongodb://productUser:productPass123@mongo:27017/productdb?authSource=productdb
-      - MONGODBSETTINGS__DATABASENAME=productdb
-      - MONGODBSETTINGS__PRODUCTSCOLLECTIONNAME=products
-      - ASPNETCORE_URLS=http://0.0.0.0:5191 #;https://0.0.0.0:7122
-      - ASPNETCORE_ENVIRONMENT=Development
-      - consul__host=consul
-      - consul__port=8500
-      - Redis__Host=redis
-      - Redis__Port=6379
-      - RabbitMQ__HostName=rabbitmq
-      - RabbitMQ__Port=5672
-      - RabbitMQ__UserName=${RABBITMQ_DEFAULT_USER}
-      - RabbitMQ__Password=${RABBITMQ_DEFAULT_PASS}
+      MongoDBSettingsProduct__Host: mongo
+      MongoDBSettingsProduct__Port: 27017
+      MongoDBSettingsProduct__Username: ${MongoDBSettingsProduct__UserName}
+      MongoDBSettingsProduct__Password: ${MongoDBSettingsProduct__Password}
+      MongoDBSettingsProduct__DatabaseName: productdb
+      MongoDBSettingsProduct__ProductsCollectionName: products
+      ASPNETCORE_URLS: http://0.0.0.0:5191 #;https://0.0.0.0:7122
+      ASPNETCORE_ENVIRONMENT: Development
+      consul__host: consul
+      consul__port: 8500
+      Redis__Host: redis
+      Redis__Port: 6379
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__UserName: ${RabbitMQ__UserName}
+      RabbitMQ__Password: ${RabbitMQ__Password}
+      Jwt__Issuer: auth-service
+      Jwt__Audience: api-services
+      Jwt__PublicKeyPemBase64: ${JWT__PUBLICKEYPEM_BASE64}
+      
+    
     healthcheck:
       disable: true #TODO: showing unhealthy so disabled for now
       #test: [ "CMD", "curl", "-f", "http://localhost:5191/health" ]
@@ -189,8 +222,8 @@ services:
     build:
       context: ${PROJECT_ROOT}
       dockerfile: inventory-service/Dockerfile
-    env_file:
-      - .env
+    #env_file:
+      #- .env
     ports:
       - "5063:5063" #http
       - "7163:7163" #https
@@ -205,19 +238,26 @@ services:
         condition: service_healthy
      
     environment:
-      - MONGODBSETTINGS__CONNECTIONSTRING=mongodb://inventoryUser:inventoryPass123@mongo:27017/inventorydb?authSource=inventorydb
-      - MONGODBSETTINGS__DATABASENAME=inventorydb
-      - MONGODBSETTINGS__INVENTORYCOLLECTIONNAME=inventories
-      - consul__host=consul
-      - consul__port=8500
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://0.0.0.0:5063 #;https://0.0.0.0:7163
-      - Redis__Host=redis
-      - Redis__Port=6379
-      - RabbitMQ__HostName=rabbitmq
-      - RabbitMQ__Port=5672
-      - RabbitMQ__UserName=${RABBITMQ_DEFAULT_USER}
-      - RabbitMQ__Password=${RABBITMQ_DEFAULT_PASS}
+      MongoDBSettingsInventory__Host: mongo
+      MongoDBSettingsInventory__Port: 27017
+      MongoDBSettingsInventory__Username: ${MongoDBSettingsInventory__UserName}
+      MongoDBSettingsInventory__Password: ${MongoDBSettingsInventory__Password}
+      MongoDBSettingsInventory__DatabaseName: inventorydb
+      MongoDBSettingsInventory__InventoryCollectionName: inventories
+      consul__host: consul
+      consul__port: 8500
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://0.0.0.0:5063 #;https://0.0.0.0:7163
+      Redis__Host: redis
+      Redis__Port: 6379
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__UserName: ${RabbitMQ__UserName}
+      RabbitMQ__Password: ${RabbitMQ__Password}
+      Jwt__Issuer: auth-service
+      Jwt__Audience: api-services
+      Jwt__PublicKeyPem: ${JWT__PUBLICKEYPEM_BASE64}
+      
     healthcheck:
       disable: true
       #test: [ "CMD", "curl", "-f", "http://localhost:5063/health" ]

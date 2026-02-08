@@ -22,6 +22,7 @@
         </PackageReference>
     </ItemGroup>
     <ItemGroup>
+        <ProjectReference Include="..\auth-service\auth-service.csproj" />
         <ProjectReference Include="..\inventory-service\inventory-service.csproj" />
         <ProjectReference Include="..\product-service\product-service.csproj" />
     </ItemGroup>

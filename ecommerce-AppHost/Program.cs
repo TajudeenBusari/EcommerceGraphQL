@@ -20,7 +20,7 @@ var mongoProduct = builder.AddMongoDB("mongoProduct", null, productUser, product
     .WithInitFiles(@"C:\Users\tajudeen\MicroservicesWithGraphQl\common-utils\databases\productmongodb-init.js")
     .WithContainerName("mongoProduct")
     .WithMongoExpress();
-var mongodbProduct = mongoProduct.AddDatabase("mongodb", "productdb"); //TODO: rename variable to mongodbProduct and also in the program.cs
+var mongodbProduct = mongoProduct.AddDatabase("mongodbProduct", "productdb"); //TODO: rename variable to mongodbProduct and also in the program.cs
 
 //2. MongoDB Inventory service
 var inventoryUser = builder.AddParameter("inventoryUser");
@@ -49,7 +49,6 @@ var consul = builder.AddContainer("consul", "hashicorp/consul:latest")
 var productService = builder.AddProject<Projects.product_service>("product-service")
     
     // Consul registration settings
-    //the Consul should be ConsulOptions???
     .WithEnvironment("Consul__ServiceOptions__ServiceName", "product-service")
     .WithEnvironment("Consul__ServiceOptions__ServiceAddress", "product-service")
     .WithEnvironment("Consul__ServiceOptions__ServicePort", "5191")
@@ -57,7 +56,7 @@ var productService = builder.AddProject<Projects.product_service>("product-servi
     .WithEnvironment("ConnectionStrings__consul", "http://consul:8500")
     
     // MongoDB settings
-    .WithEnvironment("MongoDBSettings__ProductCollectionName", "products")
+    .WithEnvironment("MongoDBSettingsProduct__ProductCollectionName", "products")
     
     // Infrastructure references
     .WithReference(mongodbProduct)
@@ -84,7 +83,7 @@ var inventoryService = builder.AddProject<Projects.inventory_service>("inventory
     .WithEnvironment("ConnectionStrings__consul", "http://consul:8500")
     
     // MongoDB settings
-    .WithEnvironment("MongoDBSettings__InventoryCollectionName", "inventories")
+    .WithEnvironment("MongoDBSettingsInventory__InventoryCollectionName", "inventories")
     
     // Infrastructure references
     .WithReference(mongodbInventory)
@@ -96,5 +95,10 @@ var inventoryService = builder.AddProject<Projects.inventory_service>("inventory
     .WaitFor(mongodbInventory)
     .WaitFor(consul)
     .WaitFor(redis);
+
+//----------------------//
+// auth-service
+//----------------------//
+var authService = builder.AddProject<Projects.auth_service>("auth-service");
 
 await builder.Build().RunAsync();

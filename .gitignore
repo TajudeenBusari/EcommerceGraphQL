@@ -159,3 +159,10 @@ EOF
 *.exe
 *.pdb
 *.cache
+
+# Ignore the JwtKeyGenerator project
+JwtKeyGenerator/
+
+# Ignore keys
+Keys/
+*.Keys/

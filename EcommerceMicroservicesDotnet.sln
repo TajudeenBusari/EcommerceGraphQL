@@ -1,13 +1,16 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.1.11312.151 d18.0
+MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "product-service", "product-service\product-service.csproj", "{0786C377-1730-4243-856F-129D8E282986}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "common-utils", "common-utils\common-utils.csproj", "{FAB6BE02-4F5D-4300-99CF-288BBB730760}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SolutionFolder", "SolutionFolder", "{A30FF73D-A6A8-4E89-AFF0-A7217B84CF57}"
 	ProjectSection(SolutionItems) = preProject
-		docker-compose.yml = docker-compose.yml
 		.env = .env
+		docker-compose.yml = docker-compose.yml
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestProductService", "TestProductService\TestProductService.csproj", "{D696B20F-B615-4B69-BAF1-C60138B48120}"
@@ -21,6 +24,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ecommerce-ServiceDefaults", "ecommerce-ServiceDefaults\ecommerce-ServiceDefaults.csproj", "{D9C50070-51EB-4839-87EB-6AABFE8B65BD}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "inventory-service", "inventory-service\inventory-service.csproj", "{C40E180A-DEB0-440F-B73C-A05502EFA1E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "auth-service", "auth-service\auth-service.csproj", "{ADAB5F8A-C6ED-6733-8AFA-B96B0FACA67D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -60,5 +65,12 @@ Global
 		{C40E180A-DEB0-440F-B73C-A05502EFA1E8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C40E180A-DEB0-440F-B73C-A05502EFA1E8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C40E180A-DEB0-440F-B73C-A05502EFA1E8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ADAB5F8A-C6ED-6733-8AFA-B96B0FACA67D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ADAB5F8A-C6ED-6733-8AFA-B96B0FACA67D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ADAB5F8A-C6ED-6733-8AFA-B96B0FACA67D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ADAB5F8A-C6ED-6733-8AFA-B96B0FACA67D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
 	EndGlobalSection
 EndGlobal
