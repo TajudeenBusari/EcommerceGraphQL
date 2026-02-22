@@ -37,6 +37,68 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+  
+  #==================================#
+    # PostgreSQL for Order-service, User etc.
+    #(similarly to MongoDB with initialization scripts)
+    #In prooduction, separate PostgreSQL instances would be 
+    #used for different services or a managed PostgreSQL 
+    #service with proper database and user management.
+    #no need for .env file as we are passing only the necessary 
+    #variables to avoid confusion and potential issues with unnecessary variables.
+  #==================================#
+  postgres:
+    image: postgres:latest
+    container_name: postgres
+    restart: unless-stopped
+    ports:
+      - "5431:5432" #mapping to 5431 on host to avoid conflicts with any local PostgreSQL instance running on 5432. Inside the container, it will still be 5432.
+    volumes:
+      - postgres-data:/var/lib/postgresql #latest does not need /data subdirectory
+      # Orders DB Initialization Script. No init script needed, table creation is handled by EF Core Migrations in the order-service, but if you want to pre-populate some data or create the database beforehand, you can use an init script like this.
+      - type: bind
+        source: ${PROJECT_ROOT}/common-utils/databases/orderpostgresdb-init.sql
+        target: /docker-entrypoint-initdb.d/order-postgres-init.sql
+        read_only: true
+        
+      # Users DB Initialization Script. Similar to orders, but for user related tables and data.
+    environment: #enough to get the variables from the .env file and pass only the necessary ones to avoid confusion and potential issues with unnecessary variables.
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      
+    networks:
+      - EcommerceMicroservicesNetwork
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "${POSTGRES_USER}" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      
+  #=================================#
+    # PgAdmin for PostgreSQL Management
+    # http://localhost:7070/
+  #=================================#
+  pgadmin:
+     image: dpage/pgadmin4:latest
+     container_name: pgadmin
+     restart: unless-stopped
+     ports:
+       - "7070:80"
+     #env_file:
+       #- .env
+     environment:
+       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+     depends_on:
+       postgres:
+         condition: service_healthy
+     networks:
+       - EcommerceMicroservicesNetwork
+     healthcheck:
+       test: [ "CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:80 || exit" ]
+       interval: 30s
+       timeout: 20s
+       retries: 5 
     
   #=================================#
     # Redis Service
@@ -178,7 +240,7 @@ services:
         condition: service_healthy
       auth-service:
         condition: service_started
-    
+  
     environment:
       MongoDBSettingsProduct__Host: mongo
       MongoDBSettingsProduct__Port: 27017
@@ -200,7 +262,6 @@ services:
       Jwt__Audience: api-services
       Jwt__PublicKeyPemBase64: ${JWT__PUBLICKEYPEM_BASE64}
       
-    
     healthcheck:
       disable: true #TODO: showing unhealthy so disabled for now
       #test: [ "CMD", "curl", "-f", "http://localhost:5191/health" ]
@@ -212,6 +273,61 @@ services:
     
     networks:
       - EcommerceMicroservicesNetwork
+  
+  #=================================#      
+    # Order Service
+    # http://localhost:5143/graphql
+    #if there are no migrtation folder,
+    #run the command locally before building the image.
+    #dotnet ef migrations add <MigrationName>
+  #=================================#
+  order-service:
+    container_name: order-service
+    build:
+      context: ${PROJECT_ROOT}
+      dockerfile: order-service/Dockerfile
+    #env_file:
+      #- .env
+    ports:
+      - "5143:5143" #http
+      - "7031:7031" #https
+    depends_on:
+      postgres:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      #auth-service:
+        #condition: service_started
+    
+    environment:
+      PostgreSqlSettingsOrder__Host: postgres
+      PostgreSqlSettingsOrder__Port: 5432
+      PostgreSqlSettingsOrder__Username: ${PostgreSqlSettingsOrder__UserName}
+      PostgreSqlSettingsOrder__Password: ${PostgreSqlSettingsOrder__Password}
+      PostgreSqlSettingsOrder__Database: orderdb
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://0.0.0.0:5143 #;https://
+      consul__host: consul
+      consul__port: 8500
+      Redis__Host: redis
+      Redis__Port: 6379
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__UserName: ${RabbitMQ__UserName}
+      RabbitMQ__Password: ${RabbitMQ__Password}
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5143/health" ]
+      interval: 30s
+      timeout: 25s
+      retries: 5
+      start_period: 20s
+    networks:
+      - EcommerceMicroservicesNetwork
+      
 
   #=================================#
   # Inventory Service
@@ -276,7 +392,12 @@ networks:
 volumes:
   mongodb-data:
   rabbitmq-data:
+  postgres-data:
+  pgadmin-data:
+    
 
 #docker compose up -d --build
 #docker compose build product-service
 #docker compose up -d product-service
+#start specific services relating to order-service: docker compose up -d order-service postgres consul redis rabbitmq
+#To restart container: docker restart postgres
