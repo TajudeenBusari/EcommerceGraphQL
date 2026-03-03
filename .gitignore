@@ -117,6 +117,7 @@ coverage/
 *.trx
 xunit.xml
 *.lcov
+Shared/TestHelper/Auth.cs
 
 ############################
 # PROJECT-SPECIFIC PATTERNS

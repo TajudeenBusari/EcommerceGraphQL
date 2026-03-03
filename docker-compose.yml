@@ -248,6 +248,7 @@ services:
       MongoDBSettingsProduct__Password: ${MongoDBSettingsProduct__Password}
       MongoDBSettingsProduct__DatabaseName: productdb
       MongoDBSettingsProduct__ProductsCollectionName: products
+      MongoDBSettingsProduct__AuthSource: productdb
       ASPNETCORE_URLS: http://0.0.0.0:5191 #;https://0.0.0.0:7122
       ASPNETCORE_ENVIRONMENT: Development
       consul__host: consul
@@ -360,6 +361,7 @@ services:
       MongoDBSettingsInventory__Password: ${MongoDBSettingsInventory__Password}
       MongoDBSettingsInventory__DatabaseName: inventorydb
       MongoDBSettingsInventory__InventoryCollectionName: inventories
+      MongoDBSettingsInventory__AuthSource: inventorydb
       consul__host: consul
       consul__port: 8500
       ASPNETCORE_ENVIRONMENT: Development
